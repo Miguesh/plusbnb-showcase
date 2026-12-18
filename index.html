@@ -18,11 +18,25 @@
     .mast { display:flex; justify-content:space-between; gap:.75rem; align-items:baseline; font-size:.86rem; color:#ccdfcf; }
     .mast b { color:white; letter-spacing:.1em; }
     .intro { max-width:65ch; color:#daebe0; }
+    .byline { margin-top:1rem; color:#e7f1e6; }
+    .byline a { color:#fff; font-weight:650; }
+    .sections { display:flex; flex-wrap:wrap; gap:.55rem 1.1rem; margin-top:1.1rem; }
+    .sections a { color:#d8eadc; font-size:.93rem; font-weight:600; }
     main { padding-block:1.6rem 3rem; display:grid; gap:1.35rem; }
     section { min-width:0; }
     .card { padding:clamp(1rem,3vw,1.8rem); border:1px solid var(--line); border-radius:1rem; background:var(--white); }
     .heading { display:flex; justify-content:space-between; align-items:start; gap:1rem; flex-wrap:wrap; }
     .sub { color:var(--muted); margin-top:.5rem; max-width:72ch; }
+    .overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,3vw,2.4rem); }
+    .overview p { margin-top:.6rem; }
+    .stack { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin:1rem 0 0; }
+    .stack > div { background:#f6f8f2; border:1px solid var(--line); border-radius:.6rem; padding:.7rem .8rem; }
+    .stack dt { font-weight:700; }
+    .stack dd { margin:.25rem 0 0; color:var(--muted); font-size:.9rem; }
+    .flow { padding-left:1.4rem; margin:1rem 0 0; display:grid; gap:.8rem 2rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .flow li { padding-left:.18rem; }
+    .flow li::marker { font-weight:750; color:var(--live); }
+    .flow p { margin-top:.15rem; color:var(--muted); }
     .switcher { display:flex; gap:.4rem; flex-wrap:wrap; }
     .switcher button { cursor:pointer; background:#ebf1e9; border:1px solid var(--line); color:var(--ink); border-radius:.5rem; padding:.54rem .78rem; font-size:.9rem; }
     .switcher button[aria-pressed="true"] { background:var(--live); border-color:var(--live); color:white; }
@@ -41,6 +55,10 @@
     .outlier .tag { color:#834714; }
     .amount { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
     .annotation { margin-top:1rem; padding:.75rem .9rem; border-left:4px solid #5c9375; background:#f0f5ed; }
+    .calc { margin-top:1rem; padding:.8rem .9rem; border:1px solid var(--line); border-radius:.65rem; }
+    .calc summary { cursor:pointer; font-weight:650; }
+    .calc p { margin-top:.6rem; }
+    .calc strong { white-space:nowrap; }
     .revenue { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem; }
     .revenue article { background:#f6f8f2; border:1px solid var(--line); padding:.9rem; border-radius:.7rem; }
     .revenue h3 { font-size:1rem; text-transform:capitalize; margin:0; }
@@ -53,7 +71,7 @@
       header { padding:1.2rem 0 1.8rem; }
       .metrics { grid-template-columns:1fr; }
       .metric { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem .65rem; }
-      .revenue { grid-template-columns:1fr; }
+      .revenue,.overview,.stack,.flow { grid-template-columns:1fr; }
     }
   </style>
 </head>
@@ -62,11 +80,44 @@
     <div class="wrap">
       <div class="mast"><b>PLUSBNB</b><span>Portfolio case study</span></div>
       <h1>When does a rental price have enough evidence?</h1>
-      <p class="intro">A two-night stay in a synthetic Medellín apartment. Inspect comparable quotes, see when the analyst requests more evidence, and test how assumed occupancy changes revenue.</p>
+      <p class="intro">A decision-support workflow for short-term rentals. Follow a synthetic Medellín case from raw quotes to an analyst-reviewed price band and revenue scenarios.</p>
+      <p class="byline">By <a href="https://github.com/Miguesh">Miguel Angel Sierra Hayer</a></p>
+      <nav class="sections" aria-label="Case study sections">
+        <a href="#method">Method</a>
+        <a href="#pricing">Pricing demo</a>
+        <a href="#revenue-sensitivity">Revenue sensitivity</a>
+        <a href="#verification">Verify the results</a>
+      </nav>
     </div>
   </header>
   <main class="wrap">
-    <section class="card" aria-labelledby="decision-title">
+    <section class="card" aria-label="Project context and author contribution">
+      <div class="overview">
+        <div>
+          <h2>The decision</h2>
+          <p>Two advertised prices can describe different dates, occupancy or fees. The analyst needs a consistent basis for comparison and a clear record of why each quote was kept or excluded.</p>
+        </div>
+        <div>
+          <h2>My contribution</h2>
+          <p>I built a workbench that validates and normalizes quotes, scores comparable properties, and records the resulting price band or abstention alongside the analyst’s review. I designed the evidence and revenue exports at separate grains for BI.</p>
+        </div>
+      </div>
+      <dl class="stack">
+        <div><dt>Python · FastAPI · Pydantic</dt><dd>API contracts, validation, and deterministic calculations.</dd></div>
+        <div><dt>PostgreSQL/PostGIS · Alembic</dt><dd>Spatial data, persistence, and schema migrations in the private workbench.</dd></div>
+        <div><dt>Docker · CSV · Power BI</dt><dd>Isolated API replay, analysis-ready exports, and a Power BI walkthrough.</dd></div>
+      </dl>
+    </section>
+    <section class="card" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How a quote becomes a decision</h2>
+      <ol class="flow">
+        <li><strong>Set the comparison window</strong><p>Hold stay dates, guest count, currency and quoted price definition constant. Only compare evidence available at the scenario cutoff.</p></li>
+        <li><strong>Normalize and screen quotes</strong><p>Combine base price, fees and taxes per night. Score similarity using factors such as distance, capacity and amenities. Preserve outliers in the audit trail.</p></li>
+        <li><strong>Estimate a band and record a review</strong><p>Use the 25th, 50th and 75th percentiles of eligible prices. Require at least three comparable quotes and an evidence score of 55/100 before recommending a price.</p></li>
+        <li><strong>Vary the occupancy assumption</strong><p>Use the same nightly price and costs in three scenarios to show how estimated revenue depends on occupancy.</p></li>
+      </ol>
+    </section>
+    <section class="card" id="pricing" aria-labelledby="decision-title">
       <div class="heading">
         <h2 id="decision-title">Pricing decision</h2>
         <div class="switcher" aria-label="Select an evidence scenario">
@@ -85,12 +136,29 @@
         <p class="annotation" id="decision-note"></p>
       </div>
       <p class="sub">Nightly totals include base price, mandatory fees and taxes divided by two nights. The baseline uses the 25th, 50th and 75th percentiles of included quotes. The 0–100 evidence score is a rule-based indicator.</p>
+      <details class="calc">
+        <summary>Follow the calculation for quote Q2</summary>
+        <p>COP 580,000 base + COP 60,000 fees + COP 20,000 taxes = COP 660,000 for the stay. Dividing by two nights gives <strong>COP 330,000 per night</strong>.</p>
+        <p>The full case uses COP 300,000, COP 330,000 and COP 360,000. The excluded COP 940,000 quote remains visible so a reviewer can account for its effect on the analysis.</p>
+      </details>
     </section>
-    <section class="card" aria-labelledby="revenue-title">
+    <section class="card" id="revenue-sensitivity" aria-labelledby="revenue-title">
       <h2 id="revenue-title">Revenue sensitivity at the baseline rate</h2>
       <p class="sub">The same nightly rate across 30 available nights, with 15% platform commission and COP 1,200,000 in operating costs. The three cases change assumed occupancy.</p>
       <div class="revenue" id="revenue"></div>
       <p class="sub">Gross = nightly rate × assumed occupied nights. Estimated net deducts commission and operating costs. All amounts are illustrative.</p>
+    </section>
+    <section class="card" id="verification" aria-labelledby="verification-title">
+      <div class="overview">
+        <div>
+          <h2 id="verification-title">What I verified</h2>
+          <p>I ran the real FastAPI workflow twice in an isolated Docker container using in-memory storage. The exported results matched across both runs. The <a href="https://github.com/Miguesh/plusbnb-showcase#verify-the-public-results">public verification script</a> recalculates the quote totals, price band and revenue figures from the exported data.</p>
+        </div>
+        <div>
+          <h2>Limits of the evidence</h2>
+          <p>All quotes in this case are invented. The evidence score is a screening rule, and the band describes the selected sample. Occupancy is supplied as an assumption. Evaluating commercial performance would require authorized booking and realized revenue data.</p>
+        </div>
+      </div>
     </section>
     <section class="card" aria-labelledby="exports-title">
       <h2 id="exports-title">Explore the data</h2>
