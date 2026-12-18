@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "source": "synthetic",
+  "currency": "COP",
+  "market": "Medellín",
+  "as_of": "2026-08-01T12:00:00Z",
+  "stay_nights": 2,
+  "runs": [
+    {
+      "key": "full",
+      "status": "completed",
+      "band": {
+        "low": "315000.00",
+        "balanced": "330000.00",
+        "premium": "345000.00",
+        "currency_code": "COP"
+      },
+      "compatible_count": 3,
+      "evidence_score": "97.16",
+      "review": "accept_baseline",
+      "quotes": [
+        {
+          "run": "full",
+          "quote": "Q1",
+          "base_price": "520000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "600000.00",
+          "effective_total_nightly_rate": "300000.00",
+          "included": true,
+          "outlier": false,
+          "similarity_score": "94.39"
+        },
+        {
+          "run": "full",
+          "quote": "Q2",
+          "base_price": "580000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "660000.00",
+          "effective_total_nightly_rate": "330000.00",
+          "included": true,
+          "outlier": false,
+          "similarity_score": "94.83"
+        },
+        {
+          "run": "full",
+          "quote": "Q3",
+          "base_price": "640000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "720000.00",
+          "effective_total_nightly_rate": "360000.00",
+          "included": true,
+          "outlier": false,
+          "similarity_score": "95.28"
+        },
+        {
+          "run": "full",
+          "quote": "Q4",
+          "base_price": "1800000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "1880000.00",
+          "effective_total_nightly_rate": "940000.00",
+          "included": false,
+          "outlier": true,
+          "similarity_score": "95.72"
+        }
+      ],
+      "engine_version": "manual-baseline-v1.0.0"
+    },
+    {
+      "key": "sparse",
+      "status": "abstained",
+      "band": null,
+      "compatible_count": 2,
+      "evidence_score": "82.04",
+      "review": "request_more_evidence",
+      "quotes": [
+        {
+          "run": "sparse",
+          "quote": "Q1",
+          "base_price": "520000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "600000.00",
+          "effective_total_nightly_rate": "300000.00",
+          "included": true,
+          "outlier": false,
+          "similarity_score": "94.39"
+        },
+        {
+          "run": "sparse",
+          "quote": "Q2",
+          "base_price": "580000",
+          "mandatory_fees": "60000",
+          "taxes": "20000",
+          "total_stay_price": "660000.00",
+          "effective_total_nightly_rate": "330000.00",
+          "included": true,
+          "outlier": false,
+          "similarity_score": "94.83"
+        }
+      ],
+      "engine_version": "manual-baseline-v1.0.0"
+    }
+  ],
+  "revenue_scenarios": [
+    {
+      "kind": "conservative",
+      "nightly_rate": "330000.00",
+      "available_nights": 30,
+      "assumed_occupancy": "0.45",
+      "assumed_occupied_nights": "13.50",
+      "operating_costs": "1200000",
+      "platform_commission_rate": "0.15",
+      "gross_revenue": "4455000.00",
+      "estimated_net_revenue": "2586750.00",
+      "scenario_revpar": "148500.00"
+    },
+    {
+      "kind": "base",
+      "nightly_rate": "330000.00",
+      "available_nights": 30,
+      "assumed_occupancy": "0.60",
+      "assumed_occupied_nights": "18.00",
+      "operating_costs": "1200000",
+      "platform_commission_rate": "0.15",
+      "gross_revenue": "5940000.00",
+      "estimated_net_revenue": "3849000.00",
+      "scenario_revpar": "198000.00"
+    },
+    {
+      "kind": "high",
+      "nightly_rate": "330000.00",
+      "available_nights": 30,
+      "assumed_occupancy": "0.75",
+      "assumed_occupied_nights": "22.50",
+      "operating_costs": "1200000",
+      "platform_commission_rate": "0.15",
+      "gross_revenue": "7425000.00",
+      "estimated_net_revenue": "5111250.00",
+      "scenario_revpar": "247500.00"
+    }
+  ]
+}

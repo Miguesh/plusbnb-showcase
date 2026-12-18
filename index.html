@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PLUSBNB | Rental pricing case study</title>
+  <style>
+    :root { color-scheme: light; --ink:#142a22; --muted:#52655b; --live:#17664d; --paper:#f3f4ec; --line:#d7e0d5; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+    h1,h2,p { margin:0; }
+    h1 { font-size:clamp(2.4rem,6vw,4.5rem); letter-spacing:-.065em; line-height:1.02; max-width:15ch; margin:.35em 0; }
+    h2 { font-size:clamp(1.35rem,2.8vw,1.85rem); line-height:1.15; letter-spacing:-.035em; }
+    a { color:var(--live); text-underline-offset:.2em; }
+    button { font:inherit; }
+    .wrap { width:min(1120px,calc(100% - 2.5rem)); margin-inline:auto; }
+    header { padding:2rem 0 3rem; background:#163a2e; color:#f3f8f0; }
+    .mast { display:flex; justify-content:space-between; gap:.75rem; align-items:baseline; font-size:.86rem; color:#ccdfcf; }
+    .mast b { color:white; letter-spacing:.1em; }
+    .intro { max-width:65ch; color:#daebe0; }
+    main { padding-block:1.6rem 3rem; display:grid; gap:1.35rem; }
+    section { min-width:0; }
+    .card { padding:clamp(1rem,3vw,1.8rem); border:1px solid var(--line); border-radius:1rem; background:var(--white); }
+    .heading { display:flex; justify-content:space-between; align-items:start; gap:1rem; flex-wrap:wrap; }
+    .sub { color:var(--muted); margin-top:.5rem; max-width:72ch; }
+    .switcher { display:flex; gap:.4rem; flex-wrap:wrap; }
+    .switcher button { cursor:pointer; background:#ebf1e9; border:1px solid var(--line); color:var(--ink); border-radius:.5rem; padding:.54rem .78rem; font-size:.9rem; }
+    .switcher button[aria-pressed="true"] { background:var(--live); border-color:var(--live); color:white; }
+    :focus-visible { outline:3px solid #986726; outline-offset:3px; }
+    .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:1.2rem 0; border:1px solid var(--line); border-radius:.75rem; overflow:hidden; background:var(--line); }
+    .metric { padding:.85rem; background:#f6f8f2; }
+    .metric small { display:block; color:var(--muted); font-weight:600; }
+    .metric strong { display:block; font-size:clamp(1rem,2.5vw,1.5rem); letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+    .evidence { padding:0; margin:1.1rem 0 0; list-style:none; }
+    .evidence li { display:grid; grid-template-columns:3.2rem minmax(4rem,1fr) minmax(6.6rem,.45fr); align-items:center; gap:.7rem; padding:.48rem 0; border-bottom:1px solid #e6ece4; }
+    .quote-visual { display:grid; gap:.25rem; min-width:0; }
+    .track { background:#ecf1eb; border-radius:.4rem; overflow:hidden; height:.45rem; }
+    .track > span { display:block; height:100%; border-radius:inherit; background:#368b67; }
+    .outlier .track > span { background:#b76b2f; }
+    .tag { font-size:.8rem; color:var(--muted); }
+    .outlier .tag { color:#834714; }
+    .amount { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .annotation { margin-top:1rem; padding:.75rem .9rem; border-left:4px solid #5c9375; background:#f0f5ed; }
+    .revenue { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem; }
+    .revenue article { background:#f6f8f2; border:1px solid var(--line); padding:.9rem; border-radius:.7rem; }
+    .revenue h3 { font-size:1rem; text-transform:capitalize; margin:0; }
+    .revenue strong { font-size:1.08rem; font-variant-numeric:tabular-nums; }
+    .revenue p { margin-top:.3rem; }
+    .downloads { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; margin-top:.8rem; }
+    footer { color:var(--muted); font-size:.9rem; padding-bottom:2rem; }
+    @media(max-width:600px) {
+      .wrap { width:calc(100% - 1.5rem); }
+      header { padding:1.2rem 0 1.8rem; }
+      .metrics { grid-template-columns:1fr; }
+      .metric { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem .65rem; }
+      .revenue { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mast"><b>PLUSBNB</b><span>Portfolio case study</span></div>
+      <h1>When does a rental price have enough evidence?</h1>
+      <p class="intro">A two-night stay in a synthetic Medellín apartment. Inspect comparable quotes, see when the analyst requests more evidence, and test how assumed occupancy changes revenue.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card" aria-labelledby="decision-title">
+      <div class="heading">
+        <h2 id="decision-title">Pricing decision</h2>
+        <div class="switcher" aria-label="Select an evidence scenario">
+          <button type="button" data-run="full" aria-pressed="true">Full evidence</button>
+          <button type="button" data-run="sparse" aria-pressed="false">Sparse evidence</button>
+        </div>
+      </div>
+      <div aria-live="polite">
+        <div class="metrics">
+          <div class="metric"><small>Median nightly price</small><strong id="price"></strong></div>
+          <div class="metric"><small>Compatible quotes</small><strong id="count"></strong></div>
+          <div class="metric"><small>Analyst review</small><strong id="review"></strong></div>
+        </div>
+        <p id="band"></p>
+        <ul class="evidence" id="quotes" aria-label="Comparable quotes"></ul>
+        <p class="annotation" id="decision-note"></p>
+      </div>
+      <p class="sub">Nightly totals include base price, mandatory fees and taxes divided by two nights. The baseline uses the 25th, 50th and 75th percentiles of included quotes. The 0–100 evidence score is a rule-based indicator.</p>
+    </section>
+    <section class="card" aria-labelledby="revenue-title">
+      <h2 id="revenue-title">Revenue sensitivity at the baseline rate</h2>
+      <p class="sub">The same nightly rate across 30 available nights, with 15% platform commission and COP 1,200,000 in operating costs. The three cases change assumed occupancy.</p>
+      <div class="revenue" id="revenue"></div>
+      <p class="sub">Gross = nightly rate × assumed occupied nights. Estimated net deducts commission and operating costs. All amounts are illustrative.</p>
+    </section>
+    <section class="card" aria-labelledby="exports-title">
+      <h2 id="exports-title">Explore the data</h2>
+      <p class="sub">Import the two CSV tables separately into Power BI. Use the quote table for inclusion and outlier measures and the scenario table for occupancy and revenue sensitivity.</p>
+      <div class="downloads">
+        <a href="data/quote-evidence.csv" download>Quote evidence CSV</a>
+        <a href="data/revenue-scenarios.csv" download>Revenue scenarios CSV</a>
+        <a href="data/results.json" download>Synthetic results JSON</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Miguel Angel Sierra Hayer · Synthetic demonstration from the PLUSBNB Analyst Workbench</footer>
+  <script type="application/json" id="results">{"schema_version":1,"source":"synthetic","currency":"COP","market":"Medell\u00edn","as_of":"2026-08-01T12:00:00Z","stay_nights":2,"runs":[{"key":"full","status":"completed","band":{"low":"315000.00","balanced":"330000.00","premium":"345000.00","currency_code":"COP"},"compatible_count":3,"evidence_score":"97.16","review":"accept_baseline","quotes":[{"run":"full","quote":"Q1","base_price":"520000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"600000.00","effective_total_nightly_rate":"300000.00","included":true,"outlier":false,"similarity_score":"94.39"},{"run":"full","quote":"Q2","base_price":"580000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"660000.00","effective_total_nightly_rate":"330000.00","included":true,"outlier":false,"similarity_score":"94.83"},{"run":"full","quote":"Q3","base_price":"640000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"720000.00","effective_total_nightly_rate":"360000.00","included":true,"outlier":false,"similarity_score":"95.28"},{"run":"full","quote":"Q4","base_price":"1800000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"1880000.00","effective_total_nightly_rate":"940000.00","included":false,"outlier":true,"similarity_score":"95.72"}],"engine_version":"manual-baseline-v1.0.0"},{"key":"sparse","status":"abstained","band":null,"compatible_count":2,"evidence_score":"82.04","review":"request_more_evidence","quotes":[{"run":"sparse","quote":"Q1","base_price":"520000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"600000.00","effective_total_nightly_rate":"300000.00","included":true,"outlier":false,"similarity_score":"94.39"},{"run":"sparse","quote":"Q2","base_price":"580000","mandatory_fees":"60000","taxes":"20000","total_stay_price":"660000.00","effective_total_nightly_rate":"330000.00","included":true,"outlier":false,"similarity_score":"94.83"}],"engine_version":"manual-baseline-v1.0.0"}],"revenue_scenarios":[{"kind":"conservative","nightly_rate":"330000.00","available_nights":30,"assumed_occupancy":"0.45","assumed_occupied_nights":"13.50","operating_costs":"1200000","platform_commission_rate":"0.15","gross_revenue":"4455000.00","estimated_net_revenue":"2586750.00","scenario_revpar":"148500.00"},{"kind":"base","nightly_rate":"330000.00","available_nights":30,"assumed_occupancy":"0.60","assumed_occupied_nights":"18.00","operating_costs":"1200000","platform_commission_rate":"0.15","gross_revenue":"5940000.00","estimated_net_revenue":"3849000.00","scenario_revpar":"198000.00"},{"kind":"high","nightly_rate":"330000.00","available_nights":30,"assumed_occupancy":"0.75","assumed_occupied_nights":"22.50","operating_costs":"1200000","platform_commission_rate":"0.15","gross_revenue":"7425000.00","estimated_net_revenue":"5111250.00","scenario_revpar":"247500.00"}]}</script>
+  <script>
+    const results = JSON.parse(document.querySelector("#results").textContent);
+    const format = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+    const money = amount => "COP " + format.format(amount);
+    const put = (id, value) => { document.getElementById(id).textContent = value; };
+    const buttons = document.querySelectorAll("[data-run]");
+    const chartMax = Math.max(...results.runs.flatMap(run =>
+      run.quotes.map(quote => Number(quote.effective_total_nightly_rate))));
+    function renderRun(key) {
+      const run = results.runs.find(item => item.key === key);
+      const band = run.band;
+      put("price", band ? money(band.balanced) : "Abstained");
+      put("count", run.compatible_count + " of " + run.quotes.length);
+      put("review", run.review === "accept_baseline" ? "Accept baseline" : "Request more evidence");
+      put("band", band ? `Nightly band ${money(band.low)} to ${money(band.premium)}.`
+                       : "The baseline requires at least three compatible quotes.");
+      put("decision-note", band
+        ? `The outlier stays in the audit trail and is excluded from the band. Evidence score ${run.evidence_score}/100.`
+        : `The evidence score is ${run.evidence_score}/100. The minimum count still applies, so the analyst requests another compatible quote.`);
+      const rows = run.quotes.map(quote => {
+        const row = document.createElement("li");
+        row.classList.toggle("outlier", quote.outlier);
+        row.innerHTML = '<b></b><div class="quote-visual"><span class="tag"></span><span class="track" aria-hidden="true"><span></span></span></div><span class="amount"></span>';
+        row.querySelector("b").textContent = quote.quote;
+        row.querySelector(".tag").textContent = quote.outlier ? "Outlier · excluded" : "Included";
+        row.querySelector(".track > span").style.width =
+          (Number(quote.effective_total_nightly_rate) / chartMax * 100) + "%";
+        row.querySelector(".amount").textContent = money(quote.effective_total_nightly_rate);
+        return row;
+      });
+      document.getElementById("quotes").replaceChildren(...rows);
+      buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.run === key)));
+    }
+    buttons.forEach(button => button.addEventListener("click", () => renderRun(button.dataset.run)));
+    renderRun("full");
+    const revenue = results.revenue_scenarios.map(scenario => {
+      const card = document.createElement("article");
+      card.innerHTML = '<h3></h3><p class="tag"></p><p>Gross <strong></strong></p><p>Estimated net <strong></strong></p>';
+      card.querySelector("h3").textContent = scenario.kind;
+      card.querySelector(".tag").textContent = format.format(scenario.assumed_occupancy * 100) + "% assumed occupancy";
+      const values = card.querySelectorAll("strong");
+      values[0].textContent = money(scenario.gross_revenue);
+      values[1].textContent = money(scenario.estimated_net_revenue);
+      return card;
+    });
+    document.getElementById("revenue").replaceChildren(...revenue);
+  </script>
+</body>
+</html>

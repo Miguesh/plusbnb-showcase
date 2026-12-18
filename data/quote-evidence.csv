@@ -1,0 +1,7 @@
+run,quote,base_price,mandatory_fees,taxes,total_stay_price,effective_total_nightly_rate,included,outlier,similarity_score
+full,Q1,520000,60000,20000,600000.00,300000.00,True,False,94.39
+full,Q2,580000,60000,20000,660000.00,330000.00,True,False,94.83
+full,Q3,640000,60000,20000,720000.00,360000.00,True,False,95.28
+full,Q4,1800000,60000,20000,1880000.00,940000.00,False,True,95.72
+sparse,Q1,520000,60000,20000,600000.00,300000.00,True,False,94.39
+sparse,Q2,580000,60000,20000,660000.00,330000.00,True,False,94.83
